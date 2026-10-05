@@ -21,6 +21,7 @@ const work = [
 const links = [
   { label: "GitHub", address: "github.com/alancyao", href: "https://github.com/alancyao" },
   { label: "LinkedIn", address: "linkedin.com/in/alanyao", href: "https://www.linkedin.com/in/alanyao/" },
+  { label: "X", address: "x.com/alancyao", href: "https://x.com/alancyao" },
   { label: "Email", address: "alan@alanyao.com", href: "mailto:alan@alanyao.com" },
 ];
 
@@ -32,7 +33,7 @@ const person = {
   jobTitle: "Senior Staff Engineer",
   worksFor: { "@type": "Organization", name: "Airbnb" },
   email: "mailto:alan@alanyao.com",
-  sameAs: ["https://github.com/alancyao", "https://www.linkedin.com/in/alanyao/"],
+  sameAs: ["https://github.com/alancyao", "https://www.linkedin.com/in/alanyao/", "https://x.com/alancyao"],
 };
 ---
 
@@ -40,11 +41,11 @@ const person = {
   title="Alan Yao"
   description={description}
   nav={[
-    { href: "#builds", label: "Builds" },
     { href: "#work", label: "Work" },
+    { href: "#builds", label: "Builds" },
     { href: "#links", label: "Links" },
   ]}
-  skipTo={{ href: "#builds", label: "Skip to builds" }}
+  skipTo={{ href: "#work", label: "Skip to work" }}
 >
   <script type="application/ld+json" is:inline slot="head" set:html={JSON.stringify(person)} />
 
@@ -56,8 +57,6 @@ const person = {
       <span>Also auth, both authn and authz.</span>
     </p>
   </header>
-
-  <Builds />
 
   <section class="row rule wrap" id="work" tabindex="-1" aria-labelledby="work-title">
     <h2 class="label" id="work-title">Work</h2>
@@ -79,6 +78,8 @@ const person = {
       </ul>
     </div>
   </section>
+
+  <Builds />
 
   <section class="row rule wrap" id="links" tabindex="-1" aria-labelledby="links-title" slot="footer">
     <h2 class="label" id="links-title">Links</h2>
@@ -130,9 +131,9 @@ const person = {
 
   /* ---------- work ---------- */
 
-  /* The shelf's plank separates Builds from Work. The rule is for when there is no shelf. */
-  :global(:root[data-builds="pending"]) #work,
-  :global(:root[data-builds="ready"]) #work {
+  /* The shelf's plank separates Builds from Links. The rule is for when there is no shelf. */
+  :global(:root[data-builds="pending"]) #links,
+  :global(:root[data-builds="ready"]) #links {
     border-top-color: transparent;
   }
 
