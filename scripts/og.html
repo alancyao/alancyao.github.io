@@ -1,0 +1,112 @@
+<!doctype html>
+<!-- The social card. scripts/images.mjs screenshots this page at 1200x630 into public/og.png. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Social card</title>
+    <style>
+      @font-face {
+        font-family: "Unbounded";
+        src: url("../public/fonts/unbounded-latin-wght-normal.woff2") format("woff2");
+        font-weight: 200 900;
+      }
+      @font-face {
+        font-family: "Figtree";
+        src: url("../public/fonts/figtree-latin-wght-normal.woff2") format("woff2");
+        font-weight: 300 900;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        position: relative;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        background: #fff4df;
+        color: #1f1a14;
+        font-family: "Figtree", sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      h1 {
+        position: absolute;
+        left: 76px;
+        top: 84px;
+        font: 800 136px/0.95 "Unbounded", sans-serif;
+        letter-spacing: -0.03em;
+      }
+      p {
+        position: absolute;
+        left: 80px;
+        top: 234px;
+        font-size: 42px;
+        font-weight: 700;
+        line-height: 1.2;
+      }
+      .plank {
+        position: absolute;
+        inset: auto 0 64px;
+        height: 76px;
+        background: linear-gradient(to bottom, #f2cf99 0 20px, #dcab68 20px 63px, #f3dfba 63px 100%);
+      }
+      .label {
+        position: absolute;
+        left: 80px;
+        top: 24px;
+        height: 34px;
+        padding: 0 14px;
+        border-radius: 8px;
+        background: #fffbf2;
+        font-size: 21px;
+        font-weight: 700;
+        line-height: 34px;
+      }
+      .boxes {
+        position: absolute;
+        right: 80px;
+        bottom: 140px;
+        display: flex;
+        align-items: flex-end;
+        gap: 18px;
+      }
+      .box {
+        width: 116px;
+        height: 142px;
+        margin-bottom: 11px;
+        padding: 9px;
+        border-radius: 22px;
+        background: var(--c);
+        box-shadow: 0 11px 0 var(--d);
+      }
+      .box::before {
+        content: "";
+        display: block;
+        aspect-ratio: 16 / 11;
+        border-radius: 14px;
+        background: #1f1a14;
+      }
+      .box:nth-child(1) {
+        --c: #ff6b57;
+        --d: #c4553d;
+        width: 140px;
+        height: 176px;
+      }
+      .box:nth-child(2) {
+        --c: #ffc233;
+        --d: #c49021;
+      }
+      .box:nth-child(3) {
+        --c: #86bdf7;
+        --d: #748eae;
+        height: 126px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Alan Yao</h1>
+    <p>Senior Staff Engineer at Airbnb</p>
+    <div class="boxes"><span class="box"></span><span class="box"></span><span class="box"></span></div>
+    <div class="plank"><span class="label">alanyao.com</span></div>
+  </body>
+</html>

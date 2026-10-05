@@ -1,0 +1,117 @@
+---
+import Base from "../layouts/Base.astro";
+---
+
+<Base
+  title="Page not found | Alan Yao"
+  description="There is no page at this address on alanyao.com."
+  nav={[{ href: "/", label: "Alan Yao" }]}
+  navLabel="Home"
+  noindex
+>
+  <div class="lost wrap">
+    <h1>Page not found</h1>
+    <p class="lede">There is no page at this address. Pages from the earlier version of this site have been removed.</p>
+    <p class="ways">
+      <a class="btn" href="/">Home</a>
+      <a class="btn" href="/games/">Games</a>
+    </p>
+  </div>
+
+  {/* A shelf with one box missing. Decoration only. */}
+  <div class="wall" aria-hidden="true">
+    <div class="shelf wrap">
+      <span class="box"></span>
+      <span class="box box--gone"><span class="tag">404</span></span>
+      <span class="box"></span>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .lost {
+    padding-block: clamp(28px, 5vw, 64px) clamp(36px, 5vw, 56px);
+  }
+  h1 {
+    margin-left: -0.035em;
+    font: 800 clamp(2.25rem, 1.2rem + 5.2vw, 5rem) / 1 var(--display);
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  .lede {
+    max-width: 30em;
+    margin-top: clamp(16px, 2.4vw, 28px);
+    font-size: var(--step-3);
+    line-height: 1.35;
+    text-wrap: pretty;
+  }
+  .ways {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s3);
+    margin-top: var(--s6);
+  }
+
+  .wall {
+    overflow-x: hidden;
+    overflow-x: clip;
+    padding-bottom: calc(46px + clamp(20px, 3vw, 36px));
+  }
+  .shelf {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    gap: clamp(12px, 2.6vw, 28px);
+  }
+  .shelf::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: -100vw;
+    right: -100vw;
+    height: 46px;
+    background: linear-gradient(
+      to bottom,
+      var(--plank-top) 0 12px,
+      var(--plank-front) 12px 38px,
+      var(--plank-shade) 38px 100%
+    );
+  }
+  .box {
+    --deep: #c4553d;
+    position: relative;
+    width: clamp(72px, 16vw, 150px);
+    height: clamp(100px, 22vw, 200px);
+    margin-bottom: 8px;
+    border-radius: clamp(14px, 2.4vw, 24px);
+    background: #ff6b57;
+    box-shadow: 0 8px 0 var(--deep);
+  }
+  .box:last-child {
+    --deep: #748eae;
+    height: clamp(84px, 18vw, 164px);
+    background: #86bdf7;
+  }
+  .box--gone {
+    height: clamp(112px, 25vw, 228px);
+    margin-bottom: 0;
+    border: var(--edge) dashed var(--ink-soft);
+    border-bottom: 0;
+    border-radius: clamp(14px, 2.4vw, 24px) clamp(14px, 2.4vw, 24px) 0 0;
+    background: none;
+    box-shadow: none;
+  }
+  .tag {
+    position: absolute;
+    z-index: 1;
+    top: calc(100% + 14px);
+    left: 50%;
+    translate: -50% 0;
+    height: 22px;
+    padding: 0 9px;
+    border-radius: var(--r-sm);
+    background: var(--paper-hi);
+    color: var(--ink);
+    font: 700 0.8125rem/22px var(--text);
+  }
+</style>

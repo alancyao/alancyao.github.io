@@ -1,0 +1,211 @@
+---
+import Base from "../layouts/Base.astro";
+import Builds from "../components/Builds.astro";
+
+const description =
+  "Alan Yao is a Senior Staff Engineer at Airbnb working on DevAI, AI-native infrastructure, app infrastructure and auth.";
+
+const himeji = "Himeji: A Scalable Centralized System for Authorization at Airbnb";
+const work = [
+  {
+    label: "Airbnb Tech Blog article",
+    date: "April 2021",
+    href: "https://medium.com/airbnb-engineering/himeji-a-scalable-centralized-system-for-authorization-at-airbnb-341664924574",
+  },
+  {
+    label: "Authorization in Software podcast episode",
+    date: "November 2021",
+    href: "https://podcasts.apple.com/us/podcast/himeji-a-scalable-centralized-system-for/id1588308205?i=1000541340257",
+  },
+];
+const links = [
+  { label: "GitHub", address: "github.com/alancyao", href: "https://github.com/alancyao" },
+  { label: "LinkedIn", address: "linkedin.com/in/alanyao", href: "https://www.linkedin.com/in/alanyao/" },
+  { label: "Email", address: "alan@alanyao.com", href: "mailto:alan@alanyao.com" },
+];
+
+const person = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Alan Yao",
+  url: Astro.site,
+  jobTitle: "Senior Staff Engineer",
+  worksFor: { "@type": "Organization", name: "Airbnb" },
+  email: "mailto:alan@alanyao.com",
+  sameAs: ["https://github.com/alancyao", "https://www.linkedin.com/in/alanyao/"],
+};
+---
+
+<Base
+  title="Alan Yao"
+  description={description}
+  nav={[
+    { href: "#builds", label: "Builds" },
+    { href: "#work", label: "Work" },
+    { href: "#links", label: "Links" },
+  ]}
+  skipTo={{ href: "#builds", label: "Skip to builds" }}
+>
+  <script type="application/ld+json" is:inline slot="head" set:html={JSON.stringify(person)} />
+
+  <header class="who wrap">
+    <h1>Alan Yao</h1>
+    <p class="role">Senior Staff Engineer at Airbnb</p>
+    <p class="focus">
+      I work on DevAI, AI-native infrastructure and app infrastructure.{" "}
+      <span>Also auth, both authn and authz.</span>
+    </p>
+  </header>
+
+  <Builds />
+
+  <section class="row rule wrap" id="work" tabindex="-1" aria-labelledby="work-title">
+    <h2 class="label" id="work-title">Work</h2>
+    <div class="work">
+      <h3>{himeji}</h3>
+      <ul>
+        {
+          work.map((item) => (
+            <li>
+              <a class="entry" href={item.href}>
+                <span class="textlink">
+                  {item.label}<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7h9v9M17 7 7 17" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                </span>
+                <span class="detail">{item.date}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="row rule wrap" id="links" tabindex="-1" aria-labelledby="links-title" slot="footer">
+    <h2 class="label" id="links-title">Links</h2>
+    <ul class="links">
+      {
+        links.map((item) => (
+          <li>
+            <a class="entry" href={item.href} rel="me">
+              <span class="textlink">{item.label}</span>
+              <span class="detail">{item.address}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Base>
+
+<style>
+  /* ---------- who ---------- */
+
+  .who {
+    padding-block: clamp(28px, 4vw, 48px) clamp(36px, 4.5vw, 52px);
+  }
+  h1 {
+    /* The capital A's left side leans in; pull it out to stand on the margin. */
+    margin-left: -0.035em;
+    font: 800 var(--step-name) / 0.95 var(--display);
+    letter-spacing: -0.03em;
+  }
+  .role {
+    margin-top: clamp(12px, 1.6vw, 20px);
+    font-size: var(--step-3);
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  .focus {
+    max-width: 38em;
+    margin-top: clamp(20px, 3vw, 32px);
+    font-size: var(--step-3);
+    line-height: 1.35;
+    text-wrap: pretty;
+  }
+  @media (min-width: 900px) {
+    .focus span {
+      display: block;
+    }
+  }
+
+  /* ---------- work ---------- */
+
+  /* The shelf's plank separates Builds from Work. The rule is for when there is no shelf. */
+  :global(:root[data-builds="pending"]) #work,
+  :global(:root[data-builds="ready"]) #work {
+    border-top-color: transparent;
+  }
+
+  .work h3 {
+    max-width: 26em;
+    font: 700 var(--step-4) / 1.2 var(--text);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .work ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s4) var(--s7);
+    margin-top: var(--s5);
+  }
+  .work li {
+    min-width: 0;
+  }
+  .work .textlink {
+    font-size: var(--step-1);
+    line-height: 1.35;
+  }
+  .work .icon {
+    display: inline-block;
+    width: 0.85em;
+    height: 0.85em;
+    margin-left: 0.3em;
+    vertical-align: -0.05em;
+    transition: transform var(--move) var(--spring);
+  }
+  .work .entry:hover .icon {
+    transform: translate(2px, -2px);
+  }
+
+  /* ---------- links ---------- */
+
+  .links {
+    display: grid;
+    gap: var(--s5) var(--s6);
+  }
+  .links li {
+    min-width: 0;
+  }
+  .links .textlink {
+    font-size: var(--step-2);
+    line-height: 1.3;
+  }
+  /* Beside the label, as many columns as hold the longest address on one line. The measure is
+     in rem, so enlarged text gets fewer columns instead of broken addresses. */
+  @media (min-width: 800px) {
+    .links {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    }
+  }
+
+  /* ---------- an entry: an underlined name over a quieter detail, both inside one link ---------- */
+
+  .entry {
+    display: inline-grid;
+    grid-template-columns: minmax(0, auto);
+    gap: var(--s1);
+    justify-items: start;
+    max-width: 100%;
+    border-radius: var(--r-sm);
+    text-decoration: none;
+  }
+  .entry:hover .textlink {
+    text-decoration-color: var(--ink);
+  }
+  .detail {
+    color: var(--ink-soft);
+    font-weight: 600;
+    /* An address has no spaces. In a column too narrow for it, it breaks anywhere before it runs off the page. */
+    overflow-wrap: anywhere;
+  }
+</style>

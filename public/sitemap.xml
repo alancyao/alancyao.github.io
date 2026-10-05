@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://www.alanyao.com/</loc>
+  </url>
+  <!-- The games site is a separate repository with no sitemap of its own, so its pages are listed here. -->
+  <url>
+    <loc>https://www.alanyao.com/games/</loc>
+  </url>
+  <url>
+    <loc>https://www.alanyao.com/games/bench/</loc>
+  </url>
+</urlset>

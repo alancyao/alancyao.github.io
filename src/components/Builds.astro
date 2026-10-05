@@ -1,0 +1,478 @@
+---
+// The Builds section. The sentence and the two links are plain HTML. The three boxes are a
+// template that src/scripts/builds.js fills from the games site's catalog (/games/catalog.js,
+// served from a separate repository on the same domain). Without JavaScript, or without the
+// catalog, the template is never shown.
+
+const slots = [0, 1, 2];
+
+// The rating sticker's scalloped edge.
+const sealPath = (() => {
+  const points = 112;
+  let d = "";
+  for (let i = 0; i < points; i++) {
+    const t = (i / points) * Math.PI * 2;
+    const r = 44 + 3 * Math.cos(14 * t);
+    d += `${i ? "L" : "M"}${(r * Math.cos(t)).toFixed(1)} ${(r * Math.sin(t)).toFixed(1)}`;
+  }
+  return `${d}Z`;
+})();
+---
+
+<section class="builds" id="builds" tabindex="-1" aria-labelledby="builds-title">
+  <div class="row rule wrap">
+    <h2 class="label" id="builds-title">Builds</h2>
+    <div class="intro">
+      <p class="lede">
+        I ask AI models to each build a complete browser game from one prompt, then play and rate them.{" "}
+        {/* Holds the sentence's place while the catalog loads. builds.js writes the wording that fits. */}
+        <span data-builds-note hidden>These are the three highest rated.</span>
+      </p>
+      <p class="links">
+        <a class="btn" href="/games/">All games</a>
+        <a class="btn" href="/games/bench/">The bench</a>
+      </p>
+    </div>
+  </div>
+
+  <div class="wall" data-builds-wall></div>
+
+  <template data-builds-template>
+    <svg class="defs" aria-hidden="true">
+      <symbol id="seal-shape" viewBox="-50 -50 100 100"><path d={sealPath}></path></symbol>
+    </svg>
+    <ul class="shelf wrap">
+      {
+        slots.map((slot) => (
+          <li class:list={["slot", { "slot--lead": slot === 0 }]}>
+            <article class="box">
+              <div class="clip">
+                <a class="clip-link" tabindex="-1" aria-hidden="true" data-game-link>
+                  <video muted loop playsinline preload="none" tabindex="-1" />
+                </a>
+                <button class="clip-toggle" type="button">
+                  <svg class="icon when-paused" viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d="M7.5 4.6c0-1 1.1-1.6 2-1.1l11 7.4c.8.5.8 1.7 0 2.2l-11 7.4c-.9.5-2-.1-2-1.1z"
+                      fill="currentColor"
+                    />
+                  </svg>
+                  <svg class="icon when-playing" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="5" y="4" width="5" height="16" rx="1.6" fill="currentColor" />
+                    <rect x="14" y="4" width="5" height="16" rx="1.6" fill="currentColor" />
+                  </svg>
+                  <span class="sr" data-toggle-label>Play clip</span>
+                </button>
+              </div>
+              <p class="seal">
+                <svg class="seal-shape" aria-hidden="true"><use href="#seal-shape"></use></svg>
+                <span class="sr">Rated </span>
+                <span class="seal-num" data-score>&nbsp;</span>
+                <span class="sr"> out of 10</span>
+                <span class="seal-of" aria-hidden="true">/10</span>
+              </p>
+              <div class="box-body">
+                <p class="tag"><span class="sr">Genre: </span><span data-genre>&nbsp;</span></p>
+                <h3 class="box-title" data-title>&nbsp;</h3>
+                <a class="btn btn-play" data-game-link>
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d="M7.5 4.6c0-1 1.1-1.6 2-1.1l11 7.4c.8.5.8 1.7 0 2.2l-11 7.4c-.9.5-2-.1-2-1.1z"
+                      fill="currentColor"
+                    />
+                  </svg>
+                  Play<span class="sr" data-play-title />
+                </a>
+              </div>
+            </article>
+            <p class="slot-label" data-model>&nbsp;</p>
+          </li>
+        ))
+      }
+    </ul>
+  </template>
+
+  {/* Runs before the shelf can paint: puts the empty boxes and the sentence about them in
+      place, invisible, so the page below does not jump when the catalog arrives. If the catalog is slow, the plank and an
+      outline of each box fade in to mark the space. If nothing has filled the boxes by the
+      time the page has loaded, the space is given back. */}
+  <script is:inline>
+    (function () {
+      var state = document.documentElement.dataset;
+      var wall = document.querySelector("[data-builds-wall]");
+      var template = document.querySelector("[data-builds-template]");
+      var note = document.querySelector("[data-builds-note]");
+      if (!wall || !template || !template.content) return;
+      wall.appendChild(template.content.cloneNode(true));
+      if (note) note.hidden = false;
+      state.builds = "pending";
+      window.addEventListener("load", function () {
+        if (state.builds !== "pending") return;
+        state.builds = "none";
+        wall.textContent = "";
+        if (note) note.hidden = true;
+      });
+    })();
+  </script>
+</section>
+
+<script is:inline defer src="/games/catalog.js"></script>
+<script>
+  import "../scripts/builds.js";
+</script>
+
+<style>
+  .builds > .row {
+    padding-bottom: clamp(24px, 3.5vw, 36px);
+  }
+  .intro {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s5) var(--s6);
+  }
+  .lede {
+    flex: 1 1 24rem;
+    max-width: 36em;
+    font-size: var(--step-1);
+    text-wrap: balance;
+  }
+  :global(:root[data-builds="pending"]) [data-builds-note] {
+    visibility: hidden;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s3);
+    /* Room for the keycaps' bases. */
+    padding-bottom: 4px;
+  }
+
+  /* ---------- the shelf ---------- */
+
+  .wall {
+    display: none;
+    overflow-x: hidden;
+    overflow-x: clip;
+    padding-top: 24px;
+  }
+  :global(:root[data-builds="pending"]) .wall {
+    display: block;
+    visibility: hidden;
+  }
+  :global(:root[data-builds="ready"]) .wall {
+    display: block;
+  }
+  .shelf {
+    --plank: 46px;
+    display: grid;
+    align-items: end;
+    gap: calc(var(--plank) + 44px) clamp(18px, 2.6vw, 32px);
+    padding-bottom: calc(var(--plank) + clamp(20px, 3vw, 36px));
+  }
+  @media (min-width: 600px) {
+    .shelf {
+      grid-template-columns: 1fr 1fr;
+    }
+    .slot--lead {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (min-width: 900px) {
+    .shelf {
+      grid-template-columns: 1.4fr 1fr 1fr;
+    }
+    .slot--lead {
+      grid-column: auto;
+    }
+  }
+
+  /* A slot is one box, the plank under it and the label on the plank's edge. */
+  .slot {
+    --deep: #8d7a5f;
+    position: relative;
+    min-width: 0;
+    padding-bottom: 10px;
+  }
+  @supports (color: color-mix(in oklab, red, blue)) {
+    .slot {
+      --deep: color-mix(in oklab, var(--accent) 72%, #3b1f00);
+    }
+  }
+  .slot::before {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: -100vw;
+    right: -100vw;
+    height: var(--plank);
+    background: linear-gradient(
+      to bottom,
+      var(--plank-top) 0 12px,
+      var(--plank-front) 12px 38px,
+      var(--plank-shade) 38px 100%
+    );
+  }
+  /* Waiting on a slow catalog: after a moment the plank shows, with a faint outline where each
+     box will stand. A catalog that arrives promptly never shows them. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(:root[data-builds="pending"]) .slot::before,
+    :global(:root[data-builds="pending"]) .slot::after {
+      visibility: visible;
+      animation: appear var(--slow) linear 600ms backwards;
+    }
+    :global(:root[data-builds="pending"]) .slot::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border: var(--edge) dashed var(--line);
+      border-bottom: 0;
+      border-radius: var(--r-lg) var(--r-lg) 0 0;
+    }
+  }
+  .slot-label {
+    position: absolute;
+    z-index: 1;
+    top: calc(100% + 14px);
+    left: 14px;
+    max-width: calc(100% - 28px);
+    height: 22px;
+    padding: 0 9px;
+    border-radius: var(--r-sm);
+    background: var(--paper-hi);
+    font: 700 0.8125rem/22px var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .box {
+    --focus: var(--on-accent);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 10px;
+    border-radius: var(--r-lg);
+    background: var(--accent);
+    color: var(--on-accent);
+    box-shadow: 0 10px 0 var(--deep);
+    transform-origin: 50% 100%;
+    transition: transform var(--move) var(--spring);
+  }
+  .box-body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 14px 8px 8px;
+  }
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    padding: 0 10px;
+    border-radius: 999px;
+    background: var(--on-accent);
+    color: var(--on-accent-text);
+    font: 800 0.75rem/1 var(--text);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .box-title {
+    margin-top: 4px;
+    font: 800 1.3125rem/1.1 var(--display);
+    letter-spacing: -0.03em;
+    overflow-wrap: anywhere;
+  }
+  .slot--lead .box-title {
+    font-size: clamp(1.3125rem, 0.9rem + 1.6vw, 1.75rem);
+  }
+  .btn-play {
+    width: 100%;
+    margin-top: 12px;
+    border-color: var(--on-accent);
+    background: var(--on-accent);
+    color: var(--on-accent-text);
+    box-shadow: 0 4px 0 var(--deep);
+  }
+  .btn-play:hover {
+    box-shadow: 0 6px 0 var(--deep);
+  }
+  .btn-play:active {
+    box-shadow: 0 0 0 var(--deep);
+  }
+  .btn-play .icon {
+    transition: transform var(--move) var(--spring);
+  }
+  .btn-play:hover .icon {
+    transform: translateX(3px) scale(1.12);
+  }
+
+  /* ---------- rating sticker ---------- */
+
+  .seal {
+    --size: 72px;
+    position: absolute;
+    top: -18px;
+    right: -10px;
+    z-index: 3;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    width: var(--size);
+    height: var(--size);
+    color: var(--ink);
+    rotate: -8deg;
+    pointer-events: none;
+    transition:
+      rotate var(--move) var(--spring),
+      scale var(--move) var(--spring);
+  }
+  .slot--lead .seal {
+    --size: clamp(72px, 60px + 2vw, 88px);
+  }
+  /* The sticker's outline is drawn once, in .defs, and used by each sticker. */
+  .defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+  }
+  .seal-shape {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: var(--paper-hi);
+    stroke: var(--ink);
+    stroke-width: 3.2;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 3px 0 rgb(31 26 20 / 0.28));
+  }
+  .seal-num,
+  .seal-of {
+    position: relative;
+    font-family: var(--display);
+    line-height: 1;
+  }
+  .seal-num {
+    font-weight: 900;
+    font-size: calc(var(--size) * 0.4);
+    letter-spacing: -0.04em;
+  }
+  .seal-num[data-long] {
+    font-size: calc(var(--size) * 0.3);
+  }
+  .seal-of {
+    margin-top: 1px;
+    font-weight: 700;
+    font-size: max(0.75rem, var(--size) * 0.165);
+  }
+
+  /* ---------- gameplay clip ---------- */
+
+  .clip {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-radius: var(--r-md);
+    /* The poster is this element's background; the video fades in over it while it plays. */
+    background: #15120f center / cover no-repeat;
+    isolation: isolate;
+  }
+  .clip-link {
+    position: absolute;
+    inset: 0;
+  }
+  .clip video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity var(--move) linear;
+  }
+  .clip.is-live video {
+    opacity: 1;
+  }
+  .clip-toggle {
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: var(--edge) solid var(--ink);
+    border-radius: 50%;
+    background: var(--paper-hi);
+    color: var(--ink);
+    font-size: 18px;
+    cursor: pointer;
+    transition: transform var(--quick) var(--ease);
+  }
+  .clip-toggle:hover {
+    transform: scale(1.08);
+  }
+  /* A two-tone ring, so focus shows over any frame of any clip. */
+  .clip-toggle:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 0;
+    box-shadow: 0 0 0 6px var(--paper-hi);
+  }
+  .clip-toggle .when-playing,
+  .clip.is-playing .when-paused {
+    display: none;
+  }
+  .clip.is-playing .when-playing {
+    display: block;
+  }
+
+  /* ---------- motion ---------- */
+
+  /* Boxes lift and tilt off the shelf under the pointer or keyboard focus. The :has() rules are
+     separate so a browser without :has() keeps the hover ones. */
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .slot:hover .box {
+      transform: translateY(-8px) rotate(-0.7deg);
+    }
+    .slot:has(:focus-visible) .box {
+      transform: translateY(-8px) rotate(-0.7deg);
+    }
+    .slot:hover .seal {
+      rotate: 6deg;
+      scale: 1.08;
+    }
+    .slot:has(:focus-visible) .seal {
+      rotate: 6deg;
+      scale: 1.08;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(:root[data-builds="ready"]) .box {
+      animation: land var(--slow) var(--spring) backwards;
+    }
+    :global(:root[data-builds="ready"]) .slot:nth-child(2) .box {
+      animation-delay: 70ms;
+    }
+    :global(:root[data-builds="ready"]) .slot:nth-child(3) .box {
+      animation-delay: 140ms;
+    }
+    :global(:root[data-builds="ready"]) .slot-label {
+      animation: appear var(--slow) linear backwards;
+    }
+  }
+  @keyframes land {
+    from {
+      opacity: 0;
+      transform: translateY(-18px);
+    }
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+</style>

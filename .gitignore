@@ -1,4 +1,6 @@
-_site
-.sass-cache
-.jekyll-metadata
-npm-debug.log
+node_modules/
+dist/
+.astro/
+
+# A local checkout of the games site, linked in for development (see README.md).
+public/games
