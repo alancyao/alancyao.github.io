@@ -1,6 +1,7 @@
 /* Design tokens and shared pieces for alanyao.com.
    The quiet version of the games site's "arcade shelf": the same warm paper, one ink,
-   the same two typefaces and the same plank. Colour comes only from the game boxes. */
+   the same two typefaces and the same plank. Colour comes only from the game boxes and the
+   screenshots of Namae. */
 
 @font-face {
   font-family: "Unbounded";
@@ -174,6 +175,7 @@ body {
 h1,
 h2,
 h3,
+h4,
 p,
 ul {
   margin: 0;

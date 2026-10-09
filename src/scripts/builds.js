@@ -1,8 +1,9 @@
-// Fills the Builds shelf on the home page with the three highest-rated games.
+// Fills the games shelf in the home page's Builds section with the three highest-rated games.
 //
 // The games site is a separate repository served from the same domain. Its /games/catalog.js sets
 // window.CATALOG = { variant, genres, games } before this script runs. If the catalog is missing
-// or has no rated games, the shelf is left out and the section keeps its sentence and two links.
+// or has no rated games, the shelf is left out and the games keep their sentence and two links.
+// Nothing here touches the rest of the section (Namae), which is plain HTML.
 
 const GAMES = "/games/";
 const INK = "#1f1a14";
@@ -40,7 +41,7 @@ try {
   console.warn("The builds shelf was left out:", error);
 }
 
-/** No shelf: the empty boxes go, and the section is its sentence and two links. */
+/** No shelf: the empty boxes go, and the games are their sentence and two links. */
 function leaveOut() {
   root.dataset.builds = "none";
   clips.length = 0;

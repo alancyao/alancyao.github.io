@@ -81,7 +81,8 @@ const person = {
 
   <Builds />
 
-  <section class="row rule wrap" id="links" tabindex="-1" aria-labelledby="links-title" slot="footer">
+  {/* No rule above Links: the Builds section ends on a plank, and that separates the two. */}
+  <section class="row wrap" id="links" tabindex="-1" aria-labelledby="links-title" slot="footer">
     <h2 class="label" id="links-title">Links</h2>
     <ul class="links">
       {
@@ -130,12 +131,6 @@ const person = {
   }
 
   /* ---------- work ---------- */
-
-  /* The shelf's plank separates Builds from Links. The rule is for when there is no shelf. */
-  :global(:root[data-builds="pending"]) #links,
-  :global(:root[data-builds="ready"]) #links {
-    border-top-color: transparent;
-  }
 
   .work h3 {
     max-width: 26em;

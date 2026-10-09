@@ -1,8 +1,47 @@
 ---
-// The Builds section. The sentence and the two links are plain HTML. The three boxes are a
-// template that src/scripts/builds.js fills from the games site's catalog (/games/catalog.js,
-// served from a separate repository on the same domain). Without JavaScript, or without the
-// catalog, the template is never shown.
+// The Builds section holds two builds. Each is a name, a few words and its buttons, and under
+// them a plank with something to look at: three game boxes, then three phones.
+//
+// Games: the name, the sentence and the two links are plain HTML. The three boxes are a template
+// that src/scripts/builds.js fills from the games site's catalog (/games/catalog.js, served from
+// a separate repository on the same domain). Without JavaScript, or without the catalog, the
+// template is never shown.
+//
+// Namae: all of it is plain HTML, so it looks the same whatever happens to the catalog. The
+// phones show three screenshots of the app, which is served at /namae/ from its own repository.
+// Each phone is a link to it.
+import { Image } from "astro:assets";
+import card from "../assets/namae/card.webp";
+import map from "../assets/namae/map.webp";
+import match from "../assets/namae/match.webp";
+
+// How wide a phone's screen is drawn at most, in CSS pixels: .phone's width less its frame. It is
+// 216 on most screens and 244 on a very wide one, where the page steps up (global.css).
+const SCREEN = 216;
+const SCREEN_WIDE = 244;
+// Each screenshot is served at the widest it is drawn and at twice that, and never larger.
+const widths = [SCREEN_WIDE, SCREEN_WIDE * 2];
+// How wide a screen is drawn at each page width, for the browser to choose between the two files.
+// Three phones share the page's width, less the label column from 800px up, until they reach
+// their full size at 1080px.
+const sizes = `(min-width: 1800px) ${SCREEN_WIDE}px, (min-width: 1080px) ${SCREEN}px, (min-width: 800px) calc(26.7vw - 71px), 26.7vw`;
+const shots = [
+  {
+    image: card,
+    label: "A name",
+    alt: "Namae's card for the name Rowan: a neutral name, 78% boys, ranked 59th for boys and rising fast, meaning “little red one”. Under it are three buttons: Nope, It's alright and Love it.",
+  },
+  {
+    image: map,
+    label: "By state",
+    alt: "Namae's detail sheet for Rowan, at “Where it's popular”: the United States drawn as a grid of state tiles, each shaded by how the name ranks for boys there, with California outlined.",
+  },
+  {
+    image: match,
+    label: "A match",
+    alt: "Namae's match screen. It reads “You both love Rowan”. Two paper strips with the name hang from a bamboo branch against an evening sky, and a white bunny cheers under them.",
+  },
+];
 
 const slots = [0, 1, 2];
 
@@ -23,11 +62,14 @@ const sealPath = (() => {
   <div class="row rule wrap">
     <h2 class="label" id="builds-title">Builds</h2>
     <div class="intro">
-      <p class="lede">
-        I ask AI models to each build a complete browser game from one prompt, then play and rate them.{" "}
-        {/* Holds the sentence's place while the catalog loads. builds.js writes the wording that fits. */}
-        <span data-builds-note hidden>These are the three highest rated.</span>
-      </p>
+      <div class="about">
+        <h3 class="name">Games</h3>
+        <p class="lede">
+          I ask AI models to each build a complete browser game from one prompt, then play and rate them.{" "}
+          {/* Holds the sentence's place while the catalog loads. builds.js writes the wording that fits. */}
+          <span data-builds-note hidden>These are the three highest rated.</span>
+        </p>
+      </div>
       <p class="links">
         <a class="btn" href="/games/">All games</a>
         <a class="btn" href="/games/bench/">The bench</a>
@@ -73,7 +115,8 @@ const sealPath = (() => {
               </p>
               <div class="box-body">
                 <p class="tag"><span class="sr">Genre: </span><span data-genre>&nbsp;</span></p>
-                <h3 class="box-title" data-title>&nbsp;</h3>
+                {/* One level under "Games", so a list of the page's headings keeps each game inside it. */}
+                <h4 class="box-title" data-title>&nbsp;</h4>
                 <a class="btn btn-play" data-game-link>
                   <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                     <path
@@ -114,6 +157,52 @@ const sealPath = (() => {
       });
     })();
   </script>
+
+  <div class="row wrap second">
+    <div class="intro">
+      <div class="about">
+        <h3 class="name">Namae</h3>
+        <p class="lede">
+          My app for two people choosing a baby name. Each rates names on their own phone, and it shows where they
+          agree. The phones sync encrypted updates through public relays, with no server of its own.
+        </p>
+      </div>
+      <p class="links">
+        <a class="btn" href="/namae/">Open Namae</a>
+      </p>
+    </div>
+  </div>
+
+  <div class="stand">
+    <ul class="phones wrap" aria-label="Screenshots of Namae">
+      {
+        shots.map((shot) => (
+          <li class="phone">
+            <figure>
+              {/* A click or a tap on the phone opens the app, as a game's clip opens the game.
+                  "Open Namae" above is the same link, so this one stays out of the tab order and
+                  away from screen readers, and the image keeps its alt text outside it. */}
+              <a class="screen-link" href="/namae/" tabindex="-1" aria-hidden="true"></a>
+              <div class="screen">
+                <Image
+                  src={shot.image}
+                  alt={shot.alt}
+                  width={SCREEN_WIDE * 2}
+                  widths={widths}
+                  sizes={sizes}
+                  format="webp"
+                  quality={80}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <figcaption class="phone-label">{shot.label}</figcaption>
+            </figure>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
 </section>
 
 <script is:inline defer src="/games/catalog.js"></script>
@@ -132,9 +221,17 @@ const sealPath = (() => {
     justify-content: space-between;
     gap: var(--s5) var(--s6);
   }
-  .lede {
+  .about {
     flex: 1 1 24rem;
-    max-width: 36em;
+    /* 36 of the sentence's ems. */
+    max-width: 40.5rem;
+  }
+  .name {
+    margin-bottom: var(--s2);
+    font: 800 1.3125rem/1.1 var(--display);
+    letter-spacing: -0.03em;
+  }
+  .lede {
     font-size: var(--step-1);
     text-wrap: balance;
   }
@@ -200,7 +297,8 @@ const sealPath = (() => {
       --deep: color-mix(in oklab, var(--accent) 72%, #3b1f00);
     }
   }
-  .slot::before {
+  .slot::before,
+  .phone::before {
     content: "";
     position: absolute;
     top: 100%;
@@ -231,7 +329,18 @@ const sealPath = (() => {
       border-radius: var(--r-lg) var(--r-lg) 0 0;
     }
   }
-  .slot-label {
+  /* With reduced motion nothing fades in, so the plank is there from the start. The space held
+     above Namae then reads as an empty shelf. The plank stands where it will once the boxes are
+     on it, so a prompt catalog changes nothing but the boxes. */
+  @media (prefers-reduced-motion: reduce) {
+    :global(:root[data-builds="pending"]) .slot::before {
+      visibility: visible;
+    }
+  }
+  /* The pill is a fixed height because it sits on the plank's front face, which is 26px. Its type
+     follows the reader's text size only as far as fits in it. */
+  .slot-label,
+  .phone-label {
     position: absolute;
     z-index: 1;
     top: calc(100% + 14px);
@@ -241,7 +350,7 @@ const sealPath = (() => {
     padding: 0 9px;
     border-radius: var(--r-sm);
     background: var(--paper-hi);
-    font: 700 0.8125rem/22px var(--text);
+    font: 700 clamp(13px, 0.8125rem, 16px) / 22px var(--text);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -428,6 +537,90 @@ const sealPath = (() => {
   }
   .clip.is-playing .when-playing {
     display: block;
+  }
+
+  /* ---------- the second build: three phones on a plank of their own ---------- */
+
+  /* Its words and its phones start in the column the games' words are in. The label column beside
+     them stays empty: the section has one label. */
+  @media (min-width: 800px) {
+    .second > .intro {
+      grid-column: 2;
+    }
+    .phones {
+      padding-left: calc(var(--label-col) + var(--s6));
+    }
+  }
+  .stand {
+    overflow-x: hidden;
+    overflow-x: clip;
+  }
+  .phones {
+    --plank: 46px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: clamp(12px, 3vw, 32px);
+    padding-bottom: calc(var(--plank) + clamp(20px, 3vw, 36px));
+  }
+  /* A phone is its frame, the plank under it and the label on the plank's edge, as a slot is for a box. */
+  .phone {
+    position: relative;
+    flex: 0 1 231px;
+    min-width: 0;
+    padding-bottom: 6px;
+  }
+  /* The page and its type step up on a very wide screen (global.css), and the phones with them. */
+  @media (min-width: 1800px) {
+    .phone {
+      flex-basis: 260px;
+    }
+  }
+  .phone figure {
+    margin: 0;
+  }
+  /* The frame is a keycap standing up: an ink edge, a paper rim and a solid base. Its corners and rim are
+     in percentages of its width so a phone a third of the size keeps its proportions. The corner's second
+     radius is of the height, which is about 2.1 times the width. */
+  .screen {
+    padding: 2.4%;
+    border: var(--edge) solid var(--ink);
+    border-radius: 13% / 6.1%;
+    background: var(--paper-hi);
+    box-shadow: 0 6px 0 var(--ink);
+    transition:
+      transform var(--quick) var(--ease),
+      box-shadow var(--quick) var(--ease);
+  }
+  /* The link lies over the frame and its base and has the frame's corners. It is the frame's
+     sibling, not its child, so it stays where it is while the frame moves under it: a pointer on
+     the frame's edge cannot slip off the link and back on. */
+  .screen-link {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    border-radius: 13% / 6.1%;
+  }
+  /* A phone opens the app, so it rises under the pointer and presses onto its base as the buttons do. */
+  @media (hover: hover) and (pointer: fine) {
+    .screen-link:hover + .screen {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 0 var(--ink);
+    }
+  }
+  .screen-link:active + .screen {
+    transform: translateY(6px);
+    box-shadow: 0 0 0 var(--ink);
+  }
+  .screen img {
+    width: 100%;
+    height: auto;
+    border-radius: 9.5% / 4.4%;
+  }
+  .phone-label {
+    left: 50%;
+    max-width: 100%;
+    translate: -50% 0;
   }
 
   /* ---------- motion ---------- */

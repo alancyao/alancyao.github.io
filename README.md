@@ -20,8 +20,9 @@ npm run preview  # serves dist/
 | `src/pages/index.astro` | The page: name, role, work and links |
 | `src/pages/404.astro` | The not-found page |
 | `src/layouts/Base.astro` | `<head>`, top bar and footer |
-| `src/components/Builds.astro` | The Builds section and its styles |
-| `src/scripts/builds.js` | Fills the Builds shelf from the games catalog |
+| `src/components/Builds.astro` | The Builds section and its styles: the games, then Namae |
+| `src/scripts/builds.js` | Fills the games shelf in Builds from the games catalog |
+| `src/assets/namae/` | The three screenshots of Namae shown in Builds (see below) |
 | `src/styles/global.css` | Design tokens and shared styles |
 | `public/` | Fonts with their licences, icons, `og.png`, `robots.txt`, `sitemap.xml`, `CNAME` |
 | `scripts/` | Redraws `og.png` and the icons from `scripts/og.html` and `public/favicon.svg` (see below) |
@@ -42,13 +43,21 @@ npm install --no-save playwright-core && node scripts/images.mjs
 
 `public/sitemap.xml` lists `/games/` and `/games/bench/` as well as the home page, because the games site has no sitemap of its own.
 
-At runtime the home page loads `/games/catalog.js` and shows the three highest-rated games, with clips and posters from `/games/media/`. If the catalog does not load, the Builds section shows its sentence and its two links and nothing else. That is also what `npm run dev` shows on its own.
+At runtime the home page loads `/games/catalog.js` and shows the three highest-rated games, with clips and posters from `/games/media/`. If the catalog does not load, the games in the Builds section are their sentence and their two links, with no shelf. That is also what `npm run dev` shows on its own.
 
 To see the shelf locally, link a checkout of the games site into `public/`. Git ignores the link.
 
 ```sh
 ln -s /path/to/games public/games
 ```
+
+## Namae
+
+`/namae/` is not in this repository either. The app is served from its own repository on the same domain. It asks search engines not to index it, so `public/sitemap.xml` does not list it.
+
+The Builds section shows three screenshots of it as phones: a name card, the detail sheet at its map of the states, and a match. Each phone is a link to the app. The files in `src/assets/namae/` are the captures as WebP, 780 by 1688 pixels, which is a 390 by 844 phone at twice the density. They come from the app's own test harness, with two invented people. The build turns each into two WebP files, 244 and 488 pixels wide, with Astro's `Image` component. A phone's screen is drawn at most 244 CSS pixels wide, so those are its largest size and twice it.
+
+To replace a screenshot, save a new capture of the same size over the old file. To change the phones' size, change `SCREEN` and `SCREEN_WIDE` in `src/components/Builds.astro` along with the widths of `.phone` in its styles. Then check the `sizes` string under those two constants: its breakpoints and widths come from the same layout.
 
 ## Deploy
 
