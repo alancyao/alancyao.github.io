@@ -1,0 +1,10 @@
+{
+  "client_id": "https://www.alanyao.com/momo-watch-client.json",
+  "client_name": "momo watch",
+  "client_uri": "https://www.alanyao.com/",
+  "redirect_uris": ["https://wear.googleapis.com/3p_auth/com.alanyao.momo"],
+  "grant_types": ["authorization_code", "refresh_token"],
+  "response_types": ["code"],
+  "token_endpoint_auth_method": "none",
+  "scope": "bb"
+}
