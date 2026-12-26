@@ -5,17 +5,33 @@ import Builds from "../components/Builds.astro";
 const description =
   "Alan Yao is a Senior Staff Engineer at Airbnb working on DevAI, AI-native infrastructure, app infrastructure and auth.";
 
-const himeji = "Himeji: A Scalable Centralized System for Authorization at Airbnb";
 const work = [
   {
-    label: "Airbnb Tech Blog article",
-    date: "April 2021",
-    href: "https://medium.com/airbnb-engineering/himeji-a-scalable-centralized-system-for-authorization-at-airbnb-341664924574",
+    title: "How Airbnb evaluates coding models",
+    summary:
+      "We build benchmarks from our engineers’ usage and use them to evaluate cost and effectiveness of agentic coding models.",
+    links: [
+      {
+        label: "Airbnb Tech Blog article",
+        date: "December 2026",
+        href: "https://airbnb.tech/ai-ml/how-airbnb-evaluates-coding-models/",
+      },
+    ],
   },
   {
-    label: "Authorization in Software podcast episode",
-    date: "November 2021",
-    href: "https://podcasts.apple.com/us/podcast/himeji-a-scalable-centralized-system-for/id1588308205?i=1000541340257",
+    title: "Himeji: A Scalable Centralized System for Authorization at Airbnb",
+    links: [
+      {
+        label: "Airbnb Tech Blog article",
+        date: "April 2021",
+        href: "https://medium.com/airbnb-engineering/himeji-a-scalable-centralized-system-for-authorization-at-airbnb-341664924574",
+      },
+      {
+        label: "Authorization in Software podcast episode",
+        date: "November 2021",
+        href: "https://podcasts.apple.com/us/podcast/himeji-a-scalable-centralized-system-for/id1588308205?i=1000541340257",
+      },
+    ],
   },
 ];
 const links = [
@@ -61,21 +77,26 @@ const person = {
   <section class="row rule wrap" id="work" tabindex="-1" aria-labelledby="work-title">
     <h2 class="label" id="work-title">Work</h2>
     <div class="work">
-      <h3>{himeji}</h3>
-      <ul>
-        {
-          work.map((item) => (
-            <li>
-              <a class="entry" href={item.href}>
-                <span class="textlink">
-                  {item.label}<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7h9v9M17 7 7 17" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
-                </span>
-                <span class="detail">{item.date}</span>
-              </a>
-            </li>
-          ))
-        }
-      </ul>
+      {
+        work.map((piece) => (
+          <article>
+            <h3>{piece.title}</h3>
+            {piece.summary && <p class="summary">{piece.summary}</p>}
+            <ul>
+              {piece.links.map((item) => (
+                <li>
+                  <a class="entry" href={item.href}>
+                    <span class="textlink">
+                      {item.label}<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7h9v9M17 7 7 17" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                    </span>
+                    <span class="detail">{item.date}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </article>
+        ))
+      }
     </div>
   </section>
 
@@ -132,11 +153,21 @@ const person = {
 
   /* ---------- work ---------- */
 
+  .work {
+    display: grid;
+    gap: clamp(40px, 5vw, 56px);
+  }
   .work h3 {
     max-width: 26em;
     font: 700 var(--step-4) / 1.2 var(--text);
     letter-spacing: -0.01em;
     text-wrap: balance;
+  }
+  .work .summary {
+    max-width: 38em;
+    margin-top: var(--s3);
+    font-size: var(--step-1);
+    text-wrap: pretty;
   }
   .work ul {
     display: flex;
